@@ -39,9 +39,11 @@ and dragging the purple marker changes the mean.
 ### Toolbar
 
 - **Copy link** copies the current address, which encodes every input (see
-  [Shareable links](#shareable-links)).
+  [Shareable links](#shareable-links)), and says whether it worked. If the
+  browser refuses clipboard access it says to copy from the address bar.
 - **Reset** restores the defaults.
-- **Dark mode** switches the theme. The choice is remembered in the browser.
+- **Dark mode** switches the theme. The choice is remembered in the browser;
+  until one is made, the page follows the system's light or dark setting.
 
 ## What it shows
 
@@ -193,8 +195,59 @@ reproduces the current view. The state is stored after the `#`:
 For example, `normjs.html#m=2&se=1&x0=0&t=right` opens a right-tailed test with
 z = 2. Keys that are left out keep their defaults.
 
-The link is read when the page loads. If NormJS is already open in the tab,
-reload after pasting a new link.
+The link is read when the page loads and again whenever the part after the `#`
+changes, so pasting a new link into a tab that already has NormJS open works
+without a reload.
+
+Three more keys control how the page is displayed. They are kept in the address
+as the inputs change.
+
+| Key | Effect |
+|-----|--------|
+| `embed=1` | Hides the header and toolbar and tightens the margins, for an iframe |
+| `show=` | Shows only the listed panels, comma-separated: `controls`, `standard`, `scaled`, `reading`, `table`, `simulator` |
+| `theme=` | `light` or `dark` for this visit, without changing the saved choice |
+
+## Embedding in an LMS
+
+NormJS is a static page with no accounts, tracking or outside requests, so it
+can be linked from a course page, or embedded in one with an iframe:
+
+    <iframe src="https://buddyledger.github.io/NormJS/normjs.html#embed=1&show=controls,standard,scaled"
+            title="NormJS: confidence interval and z-test"
+            width="100%" height="900" style="border:0"></iframe>
+
+- Set the starting example by adding the input keys, for example
+  `&m=52&se=1.5&x0=50&t=right`.
+- Choose the panels with `show=`. Left out, every panel is shown. A single plot
+  takes the full width.
+- An iframe cannot size itself to its content, so set `height`. Rough guides at
+  a 900px-wide frame: the controls need about 250px, the two plots with their
+  explanations about 950px, the simulator about 600px.
+- Add `theme=light` or `theme=dark` to match the course page.
+- In embed mode a small "Open NormJS in a new tab" link at the bottom opens the
+  same example as a full page.
+
+To host it yourself, copy `normjs.html` and the `vendor/` folder to the same
+directory on any web server or into the LMS's file area.
+
+## Accessibility
+
+- Each plot is exposed to screen readers as an image with a description that is
+  rewritten as the values change: where each curve is centred, where the
+  rejection region lies, the statistic and the verdict. The written
+  walkthrough gives the same result in full.
+- Everything a dragged marker does can also be done from a labelled number
+  field or slider, so no step needs a mouse.
+- The selected test direction and confidence preset are exposed as pressed
+  buttons, not by colour alone.
+- Text colours meet a 4.5:1 contrast ratio in both themes, and every control
+  has a visible focus outline.
+- The z-table has row and column headers. Animation in the simulator is skipped
+  when the browser asks for reduced motion.
+
+This has been checked with automated tests and by measuring contrast, not with
+a full audit against WCAG or with screen-reader users.
 
 ## Export
 

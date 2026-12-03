@@ -398,3 +398,140 @@ test('every plot and the z-table has a legend', async ({ page }) => {
         expect(next).toBe(`legend-${id}`);
     }
 });
+
+test('accessibility: plots, sliders, toggles and the table have names and states', async ({ page }) => {
+    await open(page, { m: 2.3, se: 1, x0: 0, t: 'two' });
+
+    // Each plot is exposed as an image with a description of what it shows.
+    const standard = page.locator('#plot-standard');
+    await expect(standard).toHaveAttribute('role', 'img');
+    await expect(standard).toHaveAttribute('aria-label', /rejection region below z = -1\.96 and above z = 1\.96/);
+    await expect(standard).toHaveAttribute('aria-label', /z = 2\.30, inside the rejection region: reject H₀, p = 0\.0214/);
+    await expect(page.locator('#plot-scaled')).toHaveAttribute('aria-label', /95% confidence interval runs from 0\.34 to 4\.26/);
+    await expect(page.locator('#plot-sampling')).toHaveAttribute('aria-label', /No draws yet/);
+
+    // Sliders are named after their field.
+    await expect(page.getByRole('slider', { name: 'Mean (m) slider' })).toBeVisible();
+    expect(await page.locator('input[type="range"]:not([aria-label])').count()).toBe(0);
+
+    // The selected tail and preset are exposed as pressed, not by colour alone.
+    await expect(page.getByRole('button', { name: 'Two-tailed' })).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: 'Right', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Right', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: 'Two-tailed' })).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByRole('button', { name: '95%' })).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: '90%' }).click();
+    await expect(page.getByRole('button', { name: '90%' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: '95%' })).toHaveAttribute('aria-pressed', 'false');
+    await page.locator('#lower').fill('4');
+    await expect(page.getByRole('button', { name: '90%' })).toHaveAttribute('aria-pressed', 'false');
+
+    // One h1, sections as h2, and header cells in the table.
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('h2')).toHaveCount(5);
+    await expect(page.locator('h3')).toHaveCount(0);
+    await expect(page.locator('#table-combined thead th[scope="col"]')).toHaveCount(11);
+    await expect(page.locator('#table-combined tbody th[scope="row"]').first()).toHaveText('-3.0');
+});
+
+test('Copy link says whether it worked', async ({ page }) => {
+    await open(page);
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard',
+        { value: { writeText: () => Promise.resolve() }, configurable: true }));
+    await page.getByRole('button', { name: 'Copy link' }).click();
+    await expect(page.locator('#copy-status')).toHaveText('Link copied.');
+
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard',
+        { value: { writeText: () => Promise.reject(new Error('denied')) }, configurable: true }));
+    await page.getByRole('button', { name: 'Copy link' }).click();
+    await expect(page.locator('#copy-status')).toContainText('Could not copy the link');
+});
+
+test('embed mode hides the header and shows only the chosen panels', async ({ page }) => {
+    await open(page, { embed: 1, show: 'standard,scaled', m: 2.3 });
+    await expect(page.locator('header')).toBeHidden();
+    await expect(page.locator('.inputs')).toBeHidden();
+    await expect(page.locator('#walkthrough-card')).toBeHidden();
+    await expect(page.locator('#combined-table')).toBeHidden();
+    await expect(page.locator('#sampling-card')).toBeHidden();
+    await expect(page.locator('#plot-standard')).toBeVisible();
+    await expect(page.locator('#plot-scaled')).toBeVisible();
+
+    // The display options survive the app rewriting the hash, and the footer link drops them.
+    const hash = new URLSearchParams(new URL(page.url()).hash.slice(1));
+    expect(hash.get('embed')).toBe('1');
+    expect(hash.get('show')).toBe('standard,scaled');
+    expect(hash.get('m')).toBe('2.3');
+    const full = await page.locator('#embed-open').getAttribute('href');
+    expect(full).toContain('m=2.3');
+    expect(full).not.toContain('embed');
+    await expect(page.locator('#embed-open')).toBeVisible();
+});
+
+test('show= works on its own, and a single plot takes the full width', async ({ page }) => {
+    // open() waits for the standard plot, which this view hides.
+    await page.goto(PAGE_URL + '#show=controls,scaled');
+    await expect(page.locator('#plot-scaled.js-plotly-plot')).toBeVisible();
+    await expect(page.locator('header')).toBeVisible();
+    await expect(page.locator('.inputs')).toBeVisible();
+    await expect(page.locator('#standard-normal-plot')).toBeHidden();
+    await expect(page.locator('#embed-open')).toBeHidden();
+    const widths = await page.evaluate(() => [
+        document.getElementById('scaled-normal-plot').getBoundingClientRect().width,
+        document.querySelector('.quadrants').getBoundingClientRect().width]);
+    expect(widths[0]).toBeCloseTo(widths[1], 0);
+    // Unknown names are ignored rather than hiding everything.
+    await open(page, { show: 'nonsense' });
+    await page.reload();
+    await expect(page.locator('#sampling-card')).toBeVisible();
+});
+
+test('theme: follows the system setting, and theme= overrides it without saving', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await open(page);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.getByRole('button', { name: 'Light mode' })).toBeVisible();
+
+    await open(page, { theme: 'light' });
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    expect(await page.evaluate(() => localStorage.getItem('normjs-theme'))).toBeNull();
+});
+
+test('a hash-only change updates the page without a reload', async ({ page }) => {
+    await open(page);
+    await expect(page.locator('#output-scaled')).toHaveText('95% CI: [-1.96, 1.96]');
+    await page.evaluate(() => { location.hash = 'l=5&u=95&m=10&se=2&x0=0&t=right'; });
+    await expect(page.locator('#output-scaled')).toHaveText('90% CI: [6.71, 13.29]');
+    await expect(page.locator('#mean')).toHaveValue('10');
+    await expect(page.getByRole('button', { name: 'Right', exact: true })).toHaveAttribute('aria-pressed', 'true');
+});
+
+// Drag the nth vertical marker of a plot horizontally by dx pixels.
+async function dragMarker(page, plotId, index, dx) {
+    const box = await page.locator(`#${plotId} .shapelayer path[data-index="${index}"]`).boundingBox();
+    const x = box.x + box.width / 2, y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx / 2, y, { steps: 5 });
+    await page.mouse.move(x + dx, y, { steps: 5 });
+    await page.mouse.up();
+}
+
+test('dragging the markers changes the mean and the null value', async ({ page }) => {
+    await open(page, { m: 2, se: 1, x0: 0 });
+    // Scaled plot: the purple line (index 3) is the observed mean.
+    await dragMarker(page, 'plot-scaled', 3, 60);
+    await expect.poll(async () => parseFloat(await page.locator('#mean').inputValue())).toBeGreaterThan(2.2);
+    await expect(page.locator('#x0')).toHaveValue('0');
+
+    // The red line (index 2) is the null value.
+    await dragMarker(page, 'plot-scaled', 2, -40);
+    await expect.poll(async () => parseFloat(await page.locator('#x0').inputValue())).toBeLessThan(-0.2);
+
+    // Standard plot: dragging the purple z line also moves the mean, not the null value.
+    const before = { mean: parseFloat(await page.locator('#mean').inputValue()), x0: await page.locator('#x0').inputValue() };
+    await dragMarker(page, 'plot-standard', 3, 40);
+    await expect.poll(async () => parseFloat(await page.locator('#mean').inputValue())).toBeGreaterThan(before.mean + 0.2);
+    await expect(page.locator('#x0')).toHaveValue(before.x0);
+});

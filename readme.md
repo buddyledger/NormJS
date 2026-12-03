@@ -36,6 +36,9 @@ in the browser; there is nothing to install.
   as the draws add up.
 - **Sharing and export.** The address bar always holds a link to the current
   state. Plots download as PNG and the table as CSV. There is a dark mode.
+- **Made for course pages.** An embed mode fits it into an LMS iframe and can
+  show just the panels a lesson needs. Plots have text descriptions for screen
+  readers, and everything works from the keyboard.
 
 [Documentation.md](Documentation.md) describes every control and the math
 behind it. [Roadmap.md](Roadmap.md) lists what is planned.

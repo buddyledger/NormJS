@@ -13,15 +13,18 @@
     <script src="vendor/mathjax/tex-mml-chtml.js"></script>
     <style>
         :root {
-            --bg: #f4f6f9; --card: #ffffff; --border: #e2e8f0; --text: #1e293b; --muted: #64748b;
-            --accent: #2563eb; --accent-soft: #dbeafe; --highlight: #fde68a; --danger: #dc2626;
+            --bg: #f4f6f9; --card: #ffffff; --border: #e2e8f0; --text: #1e293b; --muted: #5b6b82;
+            --accent: #2563eb; --accent-soft: #dbeafe; --highlight: #fde68a; --danger: #b91c1c;
+            /* Text colours chosen for at least 4.5:1 contrast on their backgrounds. */
+            --on-accent: #ffffff; --badge-ci: #1d4ed8; --badge-rej: #b91c1c; --badge-acc: #166534;
             --thead-bg: #f1f5f9; --zebra: #fafbfc; --hl-bound: #99f6e4; --hl-stat: #ddd6fe;
             --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04); --radius: 10px;
         }
         [data-theme="dark"] {
             --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #e2e8f0; --muted: #94a3b8;
             --accent: #60a5fa; --accent-soft: #1e3a5f; --highlight: #a16207; --danger: #f87171;
-            --thead-bg: #334155; --zebra: #243044; --hl-bound: #0f766e; --hl-stat: #6d28d9;
+            --thead-bg: #334155; --zebra: #243044; --hl-bound: #115e59; --hl-stat: #6d28d9;
+            --on-accent: #0f172a; --badge-ci: #93c5fd; --badge-rej: #fca5a5; --badge-acc: #4ade80;
             --shadow: 0 1px 3px rgba(0,0,0,0.4);
         }
         * { box-sizing: border-box; }
@@ -42,7 +45,10 @@
             transition: background .15s, border-color .15s, color .15s;
         }
         .btn:hover { border-color: var(--accent); }
-        .btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .btn.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+        .btn:focus-visible, input[type="range"]:focus-visible, summary:focus-visible, a:focus-visible {
+            outline: 2px solid var(--accent); outline-offset: 2px;
+        }
         .seg { display: inline-flex; }
         .seg .btn { border-radius: 0; border-right-width: 0; }
         .seg .btn:first-child { border-radius: 8px 0 0 8px; }
@@ -85,14 +91,14 @@
            scroll inside the card) instead of pushing the page wider than the screen. */
         .quadrants { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
         .card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); padding: 16px; }
-        .card h3 { margin: 0 0 10px; font-size: 1.05rem; }
+        .card h2 { margin: 0 0 10px; font-size: 1.05rem; }
         #plot-standard, #plot-scaled { min-height: 300px; }
         .equation { margin-top: 4px; overflow-x: auto; }
         .output { margin-top: 12px; font-size: 0.85rem; color: var(--muted); }
         .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-weight: 600; font-size: 0.78rem; }
-        .badge.ci { background: var(--accent-soft); color: var(--accent); }
-        .badge.rej { background: rgba(220,38,38,0.15); color: var(--danger); }
-        .badge.acc { background: rgba(22,163,74,0.15); color: #16a34a; }
+        .badge.ci { background: var(--accent-soft); color: var(--badge-ci); }
+        .badge.rej { background: rgba(220,38,38,0.15); color: var(--badge-rej); }
+        .badge.acc { background: rgba(22,163,74,0.15); color: var(--badge-acc); }
 
         details.collapsible { margin-top: 10px; }
         details.collapsible > summary { cursor: pointer; font-size: 0.82rem; color: var(--muted); font-weight: 600; padding: 4px 0; }
@@ -111,7 +117,7 @@
         @media (max-width: 860px) { .quadrants { grid-template-columns: minmax(0, 1fr); } }
 
         .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
-        .card-head h3 { margin: 0; }
+        .card-head h2 { margin: 0; }
         .btn-sm { padding: 4px 9px; font-size: 0.75rem; }
         .hint { margin: 0 0 12px; color: var(--muted); font-size: 0.85rem; }
         .sampling-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -127,6 +133,17 @@
         .legend i.fill { height: 10px; border: 0; border-radius: 2px; }
         .legend i.dot { width: 9px; height: 9px; border: 0; border-radius: 50%; }
         .legend .drag { flex-basis: 100%; }
+        .copy-status { flex-basis: 100%; text-align: right; font-size: 0.8rem; color: var(--muted); min-height: 1.2em; }
+
+        /* Embed mode (#embed=1): no header or toolbar, tighter padding, chosen panels only. */
+        body.embed header { display: none; }
+        body.embed .container { padding: 8px 8px 12px; }
+        body.embed .error:empty { display: none; }
+        .panel-hidden { display: none !important; }
+        .quadrants.single { grid-template-columns: minmax(0, 1fr); }
+        .embed-foot { display: none; margin: 4px 2px 0; text-align: right; font-size: 0.75rem; }
+        .embed-foot a { color: var(--muted); }
+        body.embed .embed-foot { display: block; }
     </style>
 </head>
 <body>
@@ -140,6 +157,7 @@
                 <button type="button" class="btn" id="copy-link">Copy link</button>
                 <button type="button" class="btn" id="reset-btn">Reset</button>
                 <button type="button" class="btn" id="theme-toggle">Dark mode</button>
+                <span class="copy-status" id="copy-status" role="status"></span>
             </div>
         </header>
 
@@ -162,10 +180,10 @@
                         <input type="range" id="upper-s" min="0" max="100" step="0.1" value="97.5">
                     </div>
                 </div>
-                <div class="presets">
-                    <button type="button" class="btn preset" data-ci="90">90%</button>
-                    <button type="button" class="btn preset" data-ci="95">95%</button>
-                    <button type="button" class="btn preset" data-ci="99">99%</button>
+                <div class="presets" role="group" aria-label="Confidence level presets">
+                    <button type="button" class="btn preset" data-ci="90" aria-pressed="false">90%</button>
+                    <button type="button" class="btn preset" data-ci="95" aria-pressed="false">95%</button>
+                    <button type="button" class="btn preset" data-ci="99" aria-pressed="false">99%</button>
                 </div>
             </fieldset>
 
@@ -192,10 +210,10 @@
 
             <fieldset class="group">
                 <legend>Hypothesis Test</legend>
-                <div class="seg" id="tail-seg">
-                    <button type="button" class="btn active" data-tails="two">Two-tailed</button>
-                    <button type="button" class="btn" data-tails="left">Left</button>
-                    <button type="button" class="btn" data-tails="right">Right</button>
+                <div class="seg" id="tail-seg" role="group" aria-label="Direction of the test">
+                    <button type="button" class="btn active" data-tails="two" aria-pressed="true">Two-tailed</button>
+                    <button type="button" class="btn" data-tails="left" aria-pressed="false">Left</button>
+                    <button type="button" class="btn" data-tails="right" aria-pressed="false">Right</button>
                 </div>
             </fieldset>
         </div>
@@ -207,10 +225,10 @@
         <div class="quadrants">
             <div class="card" id="standard-normal-plot">
                 <div class="card-head">
-                    <h3>Standard Normal Distribution</h3>
+                    <h2>Standard Normal Distribution</h2>
                     <button type="button" class="btn btn-sm" id="png-standard">PNG</button>
                 </div>
-                <div id="plot-standard"></div>
+                <div id="plot-standard" role="img" aria-label=""></div>
                 <div class="legend" id="legend-standard"></div>
                 <div class="output" id="output-standard"></div>
                 <p class="explain" id="explain-standard"></p>
@@ -221,10 +239,10 @@
             </div>
             <div class="card" id="scaled-normal-plot">
                 <div class="card-head">
-                    <h3>Scaled Normal Distribution</h3>
+                    <h2>Scaled Normal Distribution</h2>
                     <button type="button" class="btn btn-sm" id="png-scaled">PNG</button>
                 </div>
-                <div id="plot-scaled"></div>
+                <div id="plot-scaled" role="img" aria-label=""></div>
                 <div class="legend" id="legend-scaled"></div>
                 <div class="output" id="output-scaled"></div>
                 <p class="explain" id="explain-curves">The <strong>red curve</strong> is centred on the null value X₀: it shows where sample means
@@ -241,14 +259,14 @@
 
         <!-- Guided walkthrough -->
         <div class="card" id="walkthrough-card">
-            <h3>Reading this test</h3>
+            <h2>Reading this test</h2>
             <div class="walk" id="walkthrough"></div>
         </div>
 
         <!-- Table Controls and Table -->
         <div class="card" id="combined-table">
             <div class="card-head">
-                <h3>Standard Normal Cumulative Table</h3>
+                <h2>Standard Normal Cumulative Table</h2>
                 <button type="button" class="btn btn-sm" id="csv-table">CSV</button>
             </div>
             <details class="collapsible" open>
@@ -271,7 +289,7 @@
                     <span class="drag">Each cell is Φ(z), the area under the standard normal to the left of z. Read z as the row label plus the column heading.</span>
                 </div>
                 <div class="table-container">
-                    <table id="table-combined"></table>
+                    <table id="table-combined" aria-label="Standard normal cumulative probabilities"></table>
                 </div>
             </details>
         </div>
@@ -279,7 +297,7 @@
         <!-- Sampling simulator -->
         <div class="card" id="sampling-card">
             <div class="card-head">
-                <h3>Sampling Simulator</h3>
+                <h2>Sampling Simulator</h2>
                 <button type="button" class="btn btn-sm" id="png-sampling">PNG</button>
             </div>
             <p class="hint">Draw random values from the scaled normal N(m, SE), one at a time or in bulk. Each draw lands in a column;
@@ -291,11 +309,14 @@
                 <button type="button" class="btn" data-draw="1000">Draw 1000</button>
                 <button type="button" class="btn" id="clear-samples">Clear</button>
             </div>
-            <div id="plot-sampling"></div>
+            <div id="plot-sampling" role="img" aria-label=""></div>
             <div class="legend" id="legend-sampling"></div>
             <div class="output" id="sampling-stats" aria-live="polite"></div>
             <p class="explain" id="sampling-note"></p>
         </div>
+
+        <!-- Shown only in embed mode -->
+        <p class="embed-foot"><a id="embed-open" href="normjs.html" target="_blank" rel="noopener">Open NormJS in a new tab</a></p>
     </div>
 
     <!-- JavaScript to handle interactions and plotting -->
@@ -326,8 +347,20 @@
             const lowerInput = inputsMap.lower, upperInput = inputsMap.upper, meanInput = inputsMap.mean,
                   stddevInput = inputsMap.stddev, x0Input = inputsMap.x0, minZInput = inputsMap.minZ, maxZInput = inputsMap.maxZ;
             const errorEl = document.getElementById('error-message');
+            // Sliders have no visible label of their own; name them after their field.
+            keys.forEach(k => {
+                const label = document.querySelector(`label[for="${k}"]`);
+                if (slidersMap[k] && label) slidersMap[k].setAttribute('aria-label', label.textContent + ' slider');
+            });
 
             let tails = 'two';
+            function setTails(tv) {
+                tails = tv;
+                document.querySelectorAll('#tail-seg button').forEach(b => {
+                    const on = b.dataset.tails === tv;
+                    b.classList.toggle('active', on); b.setAttribute('aria-pressed', on);
+                });
+            }
             const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
             const clampPct = p => clamp(p, 0, 100).toFixed(2);
             // Confidence level without trailing zeros (95, 97.5); interval bound in x units.
@@ -349,15 +382,18 @@
             }
 
             // --- Theme ---
-            function applyTheme(t) {
+            function applyTheme(t, remember = true) {
                 document.documentElement.dataset.theme = t;
-                try { localStorage.setItem('normjs-theme', t); } catch (_) {}
+                if (remember) { try { localStorage.setItem('normjs-theme', t); } catch (_) {} }
                 document.getElementById('theme-toggle').textContent = (t === 'dark') ? 'Light mode' : 'Dark mode';
             }
+            // The saved choice wins; without one, follow the system setting.
             (function initTheme() {
-                let saved = 'light';
-                try { saved = localStorage.getItem('normjs-theme') || 'light'; } catch (_) {}
-                applyTheme(saved === 'dark' ? 'dark' : 'light');
+                let saved = null;
+                try { saved = localStorage.getItem('normjs-theme'); } catch (_) {}
+                if (saved !== 'dark' && saved !== 'light')
+                    saved = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+                applyTheme(saved, false);
             })();
             function themeColors() {
                 const dark = document.documentElement.dataset.theme === 'dark';
@@ -395,8 +431,7 @@
             // --- Tail selector ---
             document.getElementById('tail-seg').addEventListener('click', e => {
                 const btn = e.target.closest('button[data-tails]'); if (!btn) return;
-                tails = btn.dataset.tails;
-                document.querySelectorAll('#tail-seg button').forEach(b => b.classList.toggle('active', b === btn));
+                setTails(btn.dataset.tails);
                 updateAll();
             });
 
@@ -409,8 +444,7 @@
             document.getElementById('reset-btn').addEventListener('click', () => {
                 const defs = { lower: '2.5', upper: '97.5', mean: '0', stddev: '1', x0: '0', minZ: '-3', maxZ: '3' };
                 keys.forEach(k => { inputsMap[k].value = defs[k]; });
-                tails = 'two';
-                document.querySelectorAll('#tail-seg button').forEach(b => b.classList.toggle('active', b.dataset.tails === 'two'));
+                setTails('two');
                 syncSlidersFromInputs(); updateAll();
             });
 
@@ -433,17 +467,22 @@
 
             // --- Shareable URL ---
             document.getElementById('copy-link').addEventListener('click', () => {
-                const btn = document.getElementById('copy-link');
-                navigator.clipboard.writeText(location.href).then(() => {
-                    const old = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => btn.textContent = old, 1200);
-                }).catch(() => {});
+                const status = document.getElementById('copy-status');
+                const say = text => { status.textContent = text; clearTimeout(say.timer); say.timer = setTimeout(() => status.textContent = '', 6000); };
+                const failed = () => say('Could not copy the link. Copy it from the address bar instead.');
+                if (!navigator.clipboard || !navigator.clipboard.writeText) { failed(); return; }
+                navigator.clipboard.writeText(location.href).then(() => say('Link copied.'), failed);
             });
             function writeURL() {
                 const p = new URLSearchParams();
                 p.set('l', lowerInput.value); p.set('u', upperInput.value); p.set('m', meanInput.value);
                 p.set('se', stddevInput.value); p.set('x0', x0Input.value);
                 p.set('mn', minZInput.value); p.set('mx', maxZInput.value); p.set('t', tails);
+                const full = '#' + p.toString();
+                Object.keys(view).forEach(k => p.set(k, view[k]));
                 history.replaceState(null, '', '#' + p.toString());
+                // The embed footer opens the same state as a full page.
+                document.getElementById('embed-open').href = location.pathname + location.search + full;
             }
             function readURL() {
                 if (!location.hash) return;
@@ -454,11 +493,31 @@
                 });
                 if (p.has('t')) {
                     const tv = p.get('t');
-                    if (['two', 'left', 'right'].includes(tv)) {
-                        tails = tv;
-                        document.querySelectorAll('#tail-seg button').forEach(b => b.classList.toggle('active', b.dataset.tails === tv));
-                    }
+                    if (['two', 'left', 'right'].includes(tv)) setTails(tv);
                 }
+                // Display options ride along in the hash and are kept when the state is rewritten.
+                view = {};
+                ['embed', 'show', 'theme'].forEach(k => { if (p.has(k)) view[k] = p.get(k); });
+                applyView();
+            }
+
+            // --- Embed mode and panel selection ---
+            //   embed=1          hide the header and toolbar (for an LMS iframe)
+            //   show=a,b,...     show only these panels; names are the keys of PANELS
+            //   theme=light|dark use this theme for the visit, without saving it
+            const PANELS = { controls: '.inputs', standard: '#standard-normal-plot', scaled: '#scaled-normal-plot',
+                             reading: '#walkthrough-card', table: '#combined-table', simulator: '#sampling-card' };
+            let view = {};
+            function applyView() {
+                document.body.classList.toggle('embed', view.embed === '1');
+                const wanted = (view.show || '').split(',').map(s => s.trim()).filter(s => s in PANELS);
+                Object.keys(PANELS).forEach(name =>
+                    document.querySelector(PANELS[name]).classList.toggle('panel-hidden', wanted.length > 0 && !wanted.includes(name)));
+                const plots = ['standard', 'scaled'].filter(n => !document.querySelector(PANELS[n]).classList.contains('panel-hidden')).length;
+                const quadrants = document.querySelector('.quadrants');
+                quadrants.classList.toggle('single', plots === 1);
+                quadrants.classList.toggle('panel-hidden', plots === 0);
+                if (view.theme === 'dark' || view.theme === 'light') applyTheme(view.theme, false);
             }
 
             // --- Plot helpers ---
@@ -546,7 +605,7 @@
                     legendKey('', `border-color:${tc.curve}`, 'interval curve') +
                     legendKey('fill', `background:${tc.ciFill}`, 'interval') +
                     legendKey('', `border-color:${tc.ciLine};border-top-style:dotted`, 'interval bounds') +
-                    '<span class="drag">Reject H₀ when the purple line is in the red shading. Drag any vertical line to change its value.</span>';
+                    '<span class="drag">Reject H₀ when the purple line is in the red shading. Drag any vertical line to change its value, or type it in the fields above.</span>';
             }
 
             // X range for the scaled plot: wide enough for both curves. When the standard normal
@@ -629,7 +688,7 @@
                     legendKey('fill', `background:${tc.ciFill}`, 'interval') +
                     legendKey('', `border-color:${tc.ciLine};border-top-style:dotted`, 'interval bounds') +
                     (ax.showRef ? legendKey('', `border-color:${tc.refLine};border-top-style:dashed`, 'standard normal N(0, 1)') : '') +
-                    '<span class="drag">Reject H₀ when the purple line is in the red shading. Drag any vertical line to change its value.</span>';
+                    '<span class="drag">Reject H₀ when the purple line is in the red shading. Drag any vertical line to change its value, or type it in the fields above.</span>';
             }
 
             // --- Sampling simulator ---
@@ -689,6 +748,10 @@
                 Plotly.react('plot-sampling', data, layout, { responsive: true, displayModeBar: false });
 
                 const level = fmtLevel(s.upperPct - s.lowerPct);
+                document.getElementById('plot-sampling').setAttribute('aria-label', n
+                    ? `Histogram of ${n} random draws from the normal distribution with mean ${m.toFixed(2)} and standard error ${sd.toFixed(2)}, drawn under its density curve. ` +
+                      `${inside} of the ${n} draws, ${(100 * inside / n).toFixed(1)}%, are inside the ${level}% interval.`
+                    : `Density curve of the normal distribution with mean ${m.toFixed(2)} and standard error ${sd.toFixed(2)}. No draws yet.`);
                 const statsEl = document.getElementById('sampling-stats');
                 if (!n) {
                     statsEl.textContent = clearedNote
@@ -861,7 +924,7 @@
             // columns always line up with the header.
             function appendTableRow(tbody, label, tenths, sign, startH, endH, zLower, zUpper, zStat) {
                 const row = tbody.insertRow();
-                row.insertCell().innerText = label;
+                const head = document.createElement('th'); head.scope = 'row'; head.textContent = label; row.appendChild(head);
                 for (let d = 0; d <= 9; d++) {
                     const h = sign * (10 * tenths + d);
                     const cell = row.insertCell();
@@ -877,7 +940,7 @@
                 table.innerHTML = '';
                 const header = table.createTHead().insertRow();
                 // Real <th> cells so the sticky `thead th` styling applies.
-                const addTh = text => { const th = document.createElement('th'); th.textContent = text; header.appendChild(th); };
+                const addTh = text => { const th = document.createElement('th'); th.scope = 'col'; th.textContent = text; header.appendChild(th); };
                 addTh('Z');
                 for (let d = 0; d <= 9; d++) addTh((d / 100).toFixed(2));
                 const tbody = table.createTBody();
@@ -979,6 +1042,30 @@
                     xLower, xUpper, central: Math.abs(lowerPercent + upperPercent - 100) < 1e-9
                 });
 
+                // Text alternatives for the plots, and the pressed state of the presets.
+                const level = fmtLevel(upperPercent - lowerPercent);
+                const verdict = `${reject ? 'reject' : 'fail to reject'} H₀, p = ${pStr}`;
+                const crit = tails === 'two' ? rejections[1][0] : (tails === 'left' ? rejections[0][1] : rejections[0][0]);
+                const region = (centre, scale, unit) => {
+                    const lo = (centre - Math.abs(crit) * scale).toFixed(2), hi = (centre + Math.abs(crit) * scale).toFixed(2);
+                    const one = (centre + crit * scale).toFixed(2);
+                    return tails === 'two' ? `below ${unit} = ${lo} and above ${unit} = ${hi}`
+                         : (tails === 'left' ? `below ${unit} = ${one}` : `above ${unit} = ${one}`);
+                };
+                document.getElementById('plot-standard').setAttribute('aria-label',
+                    `Standard normal plot. The null curve is centred on 0, with the rejection region ${region(0, 1, 'z')}. ` +
+                    `The test statistic is z = ${zStat.toFixed(2)}, ${reject ? 'inside' : 'outside'} the rejection region: ${verdict}. ` +
+                    `The interval curve is centred on z; the ${level}% interval runs from ${fmtBound(zStat + zLower)} to ${fmtBound(zStat + zUpper)}.`);
+                document.getElementById('plot-scaled').setAttribute('aria-label',
+                    `Scaled normal plot in original units. The null curve is centred on the null value ${x0.toFixed(2)}, with the rejection region ${region(x0, stddev, 'x')}. ` +
+                    `The interval curve is centred on the observed mean ${mean.toFixed(2)} with standard error ${stddev.toFixed(2)}; ` +
+                    `the ${level}% confidence interval runs from ${fmtBound(xLower)} to ${fmtBound(xUpper)}. Result: ${verdict}.`);
+                document.querySelectorAll('.preset').forEach(b => {
+                    const tail = (100 - parseFloat(b.dataset.ci)) / 2;
+                    const on = Math.abs(lowerPercent - tail) < 1e-9 && Math.abs(upperPercent - (100 - tail)) < 1e-9;
+                    b.classList.toggle('active', on); b.setAttribute('aria-pressed', on);
+                });
+
                 updateCombinedTable(zLower, zUpper, zStat, minZ, maxZ);
                 plotSampling();
                 syncSlidersFromInputs();
@@ -990,6 +1077,8 @@
             readURL();
             syncSlidersFromInputs();
             updateAll();
+            // A link pasted into a tab that already has the app open changes only the hash.
+            window.addEventListener('hashchange', () => { readURL(); syncSlidersFromInputs(); updateAll(); });
         });
     </script>
 </body>

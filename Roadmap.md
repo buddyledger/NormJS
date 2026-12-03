@@ -55,8 +55,8 @@ Ideas and planned improvements for NormJS, roughly ordered by value.
 - [ ] 68–95–99.7 rule overlay: a toggle that shades ±1, ±2 and ±3 SE bands.
 
 ## For teachers
-- [ ] Embed mode: a URL flag that hides the header and toolbar so the tool fits
-      in an LMS page or slide.
+- [x] Embed mode: a URL flag that hides the header and toolbar so the tool fits
+      in an LMS page or slide, plus `show=` to choose the panels.
 - [ ] Print stylesheet: a one-page handout of the current state (plots,
       walkthrough and the relevant table rows).
 
@@ -65,9 +65,11 @@ Ideas and planned improvements for NormJS, roughly ordered by value.
       (Partly done: sliders and dragged markers clamp; typed values are still
       only rejected.)
 - [x] Persist inputs in the URL (shareable links) or localStorage.
-- [ ] Review keyboard accessibility and mobile layout. (The horizontal scroll
-      at phone width is fixed; the rest is still to review.)
-- [ ] React to URL hash changes: pasting a shared link into a tab that already
+- [ ] Review keyboard accessibility and mobile layout. (Done so far: no
+      horizontal scroll at phone width, focus outlines, labelled sliders,
+      contrast of 4.5:1 in both themes. Still to do: a full WCAG audit and a
+      test with a screen reader.)
+- [x] React to URL hash changes: pasting a shared link into a tab that already
       has the app open currently needs a reload to take effect.
 - [x] Dark mode.
 - [x] Make changes to mean and SE visible: the scaled plot's axis is always
@@ -87,17 +89,17 @@ Ideas and planned improvements for NormJS, roughly ordered by value.
       highlight colours that match the plot (bounds versus statistic).
 - [ ] Reorder the page: collapse the z-table by default or move it below the
       simulator.
-- [ ] Show an active state on the 90/95/99% presets.
-- [ ] Default the theme to the system preference (`prefers-color-scheme`).
-- [ ] Tell the user when "Copy link" fails (clipboard access denied) instead of
+- [x] Show an active state on the 90/95/99% presets.
+- [x] Default the theme to the system preference (`prefers-color-scheme`).
+- [x] Tell the user when "Copy link" fails (clipboard access denied) instead of
       failing silently.
 - [x] Say so when changing the mean or SE clears the simulator's samples.
 - [x] Simulator: draw 1, 10, 100 or 1000 values at a time, shown as a density
       histogram of equal-area blocks under a fixed curve (bars past 400 draws),
       with the share of draws inside the interval.
-- [ ] Add `aria-pressed` to the tail buttons; the selected one is currently
+- [x] Add `aria-pressed` to the tail buttons; the selected one is currently
       shown by colour only.
-- [ ] Give each plot a one-line text alternative for screen readers.
+- [x] Give each plot a one-line text alternative for screen readers.
 
 ## Visual design
 - [ ] One meaning per colour across plots, table, badges and walkthrough. The
@@ -108,7 +110,7 @@ Ideas and planned improvements for NormJS, roughly ordered by value.
       equations.
 - [ ] Give the plots more weight: a taller main plot and a light fill under the
       curve.
-- [ ] Replace the hard-coded green on the "fail to reject" badge with a theme
+- [x] Replace the hard-coded green on the "fail to reject" badge with a theme
       variable.
 
 ## Code quality
@@ -121,7 +123,8 @@ Ideas and planned improvements for NormJS, roughly ordered by value.
       each pull request.
 - [ ] Extend the test suite: logic-level tests for the z-table enumeration and
       statistic math, plus browser tests for dragging markers, the simulator
-      and CSV/PNG export.
+      and CSV/PNG export. (Dragging and the simulator are covered; the logic
+      tests and export are not.)
 - [x] Add a `.gitattributes` that keeps `vendor/` byte-identical to upstream
       (no line-ending conversion) and marks it as vendored.
 - [x] Add a `LICENSE` file for the project itself so others can reuse it
